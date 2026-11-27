@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTransit</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #eef3f8;
+            color: #1d2939;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px #00000018;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1769aa;
+        }
+
+        p {
+            text-align: center;
+            color: #667085;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: 1px solid #ccd5df;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 24px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #10558d;
+        }
+
+        #result {
+            margin-top: 22px;
+            padding: 15px;
+            background: #eef6ff;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SmartTransit</h1>
+    <p>Public Transit Routing System</p>
+
+    <label for="start">Start Location</label>
+    <select id="start">
+        <option>University</option>
+        <option>Main Market</option>
+        <option>City Center</option>
+        <option>Bus Terminal</option>
+    </select>
+
+    <label for="destination">Destination</label>
+    <select id="destination">
+        <option>Main Market</option>
+        <option>University</option>
+        <option>City Center</option>
+        <option>Bus Terminal</option>
+    </select>
+
+    <label for="time">Departure Time</label>
+    <input type="time" id="time" value="08:00">
+
+    <button onclick="findRoute()">Find Best Route</button>
+
+    <div id="result">Your route will appear here.</div>
+</div>
+
+<script>
+async function findRoute() {
+    const start = document.getElementById("start").value;
+    const destination = document.getElementById("destination").value;
+    const time = document.getElementById("time").value;
+    const result = document.getElementById("result");
+
+    if (start === destination) {
+        result.textContent = "Please select different locations.";
+        return;
+    }
+
+    result.textContent = "Finding best route...";
+
+    try {
+        const url = "/route?start=" + encodeURIComponent(start)
+            + "&destination=" + encodeURIComponent(destination)
+            + "&time=" + encodeURIComponent(time);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+        result.textContent = data.result || "No route information received.";
+
+    } catch (error) {
+        result.textContent =
+            "Connection Error: " + error.message +
+            "\nPlease make sure TransitServer is running.";
+    }
+}
+</script>
+
+</body>
+</html>
